@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawthorne Hurricane | Official ABA Team</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hur-orange': '#FF6600',
+                        'hur-yellow': '#FFD700',
+                        'hur-white': '#FFFFFF',
+                        'hur-black': '#111111',
+                        'hur-gray': '#222222'
+                    },
+                    fontFamily: {
+                        'display': ['Anton', 'sans-serif'],
+                        'body': ['Roboto', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Overrides */
+        body {
+            background-color: #111;
+            color: #fff;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF6600; 
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFD700; 
+        }
+
+        /* Section Dividers */
+        .skew-divider {
+            position: relative;
+            z-index: 10;
+        }
+        .skew-divider::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -50px;
+            width: 100%;
+            height: 100px;
+            background: inherit;
+            transform: skewY(-2deg);
+            z-index: -1;
+        }
+
+        /* Text Effects */
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+            color: transparent;
+        }
+        
+        .basketball-pattern {
+            background-image: radial-gradient(#FF6600 15%, transparent 16%), radial-gradient(#FF6600 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            opacity: 0.1;
+        }
+        
+        /* Modal & Page Transitions */
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Glassmorphism for Forecast Cards */
+        .forecast-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Ticket Card Hover Effect */
+        .ticket-card {
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .ticket-card:hover {
+            transform: translateY(-5px);
+            border-color: #FFD700;
+        }
+
+        /* Page Toggle Logic */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+            padding-top: 5rem; /* Ensure space below fixed nav */
+            min-height: calc(100vh - 5rem); 
+        }
+        .page-section.active-page {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Form Styles */
+        .form-input {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+        .form-input:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #FF6600;
+            outline: none;
+        }
+
+        /* Stats Table Styles */
+        .stats-btn.active {
+            background-color: #FF6600;
+            color: white;
+            border-color: #FF6600;
+        }
+        
+        /* Merch Placeholder Styles */
+        .merch-placeholder {
+            min-height: 256px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: #f3f4f6;
+        }
+        .merch-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+        
+        /* Player Image Circle */
+        .player-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid white;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="font-body overflow-x-hidden flex flex-col min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-hur-black border-b-4 border-hur-orange fixed w-full z-50 top-0 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo Section -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                    <!-- Updated Logo: Swirling Storm Icon -->
+                    <svg class="w-10 h-10 text-hur-orange animate-spin-slow" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+                        <path d="M50 50 m-20 0 a 20 20 0 1 0 40 0 a 20 20 0 1 0 -40 0" stroke-opacity="0.5" />
+                        <path d="M50 50 m-35 -15 q 35 -30 70 15" stroke="#FF6600" />
+                        <path d="M50 50 m35 15 q -35 30 -70 -15" stroke="#FFD700" />
+                    </svg>
+                    <div class="flex flex-col">
+                        <span class="text-2xl font-display tracking-wider text-white leading-none">HURRICANE</span>
+                        <span class="text-xl font-display tracking-widest text-hur-yellow leading-none">HAWTHORNE</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4 lg:space-x-6">
+                        <button onclick="navigateTo('home')" class="nav-btn text-hur-yellow hover:text-white px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">HOME</button>
+                        <button onclick="navigateTo('home', 'roster')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">ROSTER</button>
+                        <button onclick="navigateTo('community')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">COMMUNITY</button>
+                        <button onclick="navigateTo('tryouts')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">TRYOUTS</button>
+                        <button onclick="navigateTo('shop')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">SHOP</button>
+                        <button onclick="navigateTo('media')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">MEDIA</button>
+                        <button onclick="navigateTo('careers')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">CAREERS</button>
+                        <button onclick="navigateTo('sponsorships')" class="nav-btn hover:text-hur-yellow px-2 py-2 rounded-md text-sm lg:text-lg font-bold transition">SPONSORSHIPS</button>
+                        <button onclick="navigateTo('tickets')" class="bg-hur-yellow text-hur-black px-4 py-2 rounded transform hover:scale-105 transition font-bold shadow-[0_0_15px_rgba(255,215,0,0.5)] whitespace-nowrap">TICKETS</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="bg-hur-gray inline-flex items-center justify-center p-2 rounded-md text-white hover:text-hur-yellow focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-hur-gray pb-4">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="navigateTo('home')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">HOME</button>
+                <button onclick="navigateTo('home', 'roster')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">ROSTER</button>
+                <button onclick="navigateTo('community')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">COMMUNITY</button>
+                <button onclick="navigateTo('tryouts')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">TRYOUTS</button>
+                <button onclick="navigateTo('shop')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">SHOP</button>
+                <button onclick="navigateTo('media')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">MEDIA</button>
+                <button onclick="navigateTo('careers')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">CAREERS</button>
+                <button onclick="navigateTo('sponsorships')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-white hover:bg-hur-orange">SPONSORSHIPS</button>
+                <button onclick="navigateTo('tickets')" class="block w-full text-left px-3 py-2 rounded-md text-base font-bold text-hur-yellow hover:bg-hur-gray">BUY TICKETS</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- PAGE: HOME -->
+    <!-- ========================================== -->
+    <div id="page-home" class="page-section active-page">
+        <!-- Hero Section -->
+        <header id="home" class="relative pt-32 pb-40 lg:pt-48 lg:pb-56 bg-hur-black overflow-hidden skew-divider">
+            <div class="absolute inset-0 basketball-pattern"></div>
+            <div class="absolute top-20 right-0 w-96 h-96 bg-hur-orange rounded-full mix-blend-screen filter blur-[100px] opacity-20"></div>
+            <div class="absolute bottom-0 left-0 w-80 h-80 bg-hur-yellow rounded-full mix-blend-screen filter blur-[100px] opacity-10"></div>
+            
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center">
+                <div class="w-full md:w-1/2 text-center md:text-left z-20">
+                    <div class="inline-block px-4 py-1 mb-4 border border-hur-yellow text-hur-yellow uppercase font-bold tracking-[0.2em] text-sm">
+                        PROUD MEMBER OF THE ABA
+                    </div>
+                    <h1 class="text-6xl md:text-8xl font-display font-extrabold tracking-tight mb-4 leading-none">
+                        WE ARE <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-hur-orange to-hur-yellow drop-shadow-sm">HAWTHORNE</span>
+                    </h1>
+                    <p class="mt-4 max-w-lg mx-auto md:mx-0 text-xl text-gray-300 font-light">
+                        Join the storm. The official home of the Hawthorne Hurricane basketball team. Fast breaks, high flying action, and pure dedication.
+                    </p>
+                    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <!-- FIXED: Orange Call to Action Button -->
+                        <button onclick="navigateTo('tickets')" class="flex items-center justify-center px-8 py-4 border border-transparent text-xl font-bold rounded-md text-hur-black bg-hur-orange hover:bg-hur-yellow md:py-4 md:text-2xl md:px-10 transition duration-300 shadow-lg shadow-orange-500/50">
+                            GET TICKETS
+                        </button>
+                        <button onclick="navigateTo('shop')" class="flex items-center justify-center px-8 py-4 border-2 border-hur-white text-xl font-bold rounded-md text-hur-white hover:bg-white hover:text-black md:py-4 md:text-2xl md:px-10 transition duration-300">
+                            SHOP GEAR
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2 mt-12 md:mt-0 flex justify-center z-10">
+                    <div class="relative w-80 h-80 md:w-[500px] md:h-[500px]">
+                        <!-- Storm Container -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-900 to-black rounded-full border-4 border-hur-gray shadow-[0_0_60px_rgba(255,102,0,0.4)] flex items-center justify-center overflow-hidden">
+                            
+                            <!-- Spinning Vortex Layer -->
+                            <div class="absolute inset-0 animate-spin-slow w-full h-full">
+                                <svg viewBox="0 0 200 200" class="w-full h-full">
+                                    <defs>
+                                        <linearGradient id="stormGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#FF6600;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#FFD700;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Outer Winds -->
+                                    <path d="M100,100 m0,-90 a90,90 0 1,1 0,180 a90,90 0 1,1 0,-180" fill="none" stroke="url(#stormGrad)" stroke-width="1" stroke-dasharray="10 5" opacity="0.3" />
+                                    <path d="M100,100 m0,-70 a70,70 0 1,0 0,140 a70,70 0 1,0 0,-140" fill="none" stroke="#FFD700" stroke-width="3" stroke-dasharray="60 40" stroke-linecap="round" opacity="0.6" />
+                                    
+                                    <!-- Inner Storm Bands -->
+                                    <path d="M100,100 m-40,-20 q 40,-40 80,20" stroke="#FF6600" stroke-width="6" fill="none" opacity="0.8" />
+                                    <path d="M100,100 m40,20 q -40,40 -80,-20" stroke="#FF6600" stroke-width="6" fill="none" opacity="0.8" />
+                                    
+                                    <!-- The Eye Wall -->
+                                    <circle cx="100" cy="100" r="25" stroke="white" stroke-width="2" fill="none" stroke-dasharray="5 5" opacity="0.5" />
+                                </svg>
+                            </div>
+
+                            <!-- Central Eye (No Lightning Bolt) -->
+                            <div class="relative z-10">
+                                <!-- Glowing Eye Core -->
+                                <div class="w-16 h-16 bg-gradient-to-br from-hur-yellow to-hur-orange rounded-full shadow-[0_0_30px_rgba(255,215,0,0.8)] flex items-center justify-center animate-pulse">
+                                    <div class="w-8 h-8 bg-black rounded-full opacity-80"></div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="bg-white text-black relative z-20 py-8 shadow-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-gray-200">
+                    <div>
+                        <span class="block text-4xl font-display text-hur-orange">24-0</span>
+                        <span class="block text-sm font-bold uppercase tracking-wide text-gray-500">Projected Record</span>
+                    </div>
+                    <div>
+                        <span class="block text-4xl font-display text-hur-orange">115.5</span>
+                        <span class="block text-sm font-bold uppercase tracking-wide text-gray-500">Target PPG</span>
+                    </div>
+                    <div>
+                        <span class="block text-4xl font-display text-hur-orange">#1</span>
+                        <span class="block text-sm font-bold uppercase tracking-wide text-gray-500">League Goal</span>
+                    </div>
+                    <div>
+                        <span class="block text-3xl font-display text-hur-orange pt-1">Nov 2026</span>
+                        <span class="block text-sm font-bold uppercase tracking-wide text-gray-500">Tentative Start</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roster / Storm Tracker Forecast -->
+        <section id="roster" class="py-20 bg-gradient-to-b from-hur-gray to-black relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex items-center justify-between mb-10">
+                    <div>
+                        <h2 class="text-5xl font-display text-white mb-2 uppercase">Storm <span class="text-hur-yellow">Tracker</span></h2>
+                        <p class="text-hur-orange font-bold uppercase tracking-widest text-sm">Active Roster Forecast</p>
+                    </div>
+                    <!-- Scroll indicator -->
+                    <div class="hidden md:flex text-gray-500 text-sm items-center gap-2">
+                        <span>Scroll for more</span>
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                </div>
+
+                <!-- Horizontal Forecast Strip -->
+                <div class="flex overflow-x-auto pb-8 gap-4 snap-x snap-mandatory">
+                    
+                    <!-- Starter 1: Point Guard (Captain) -->
+                    <div onclick="openModal('Tyson Lee', 'Point Guard', '6\'2\'\'', '18.3', '4.1', '9.5', 'The anticipated Floor General. He is projected to lead the league in assists, bringing veteran leadership to our inaugural squad.')"
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer hover:bg-white/10 transition group flex flex-col border-t-4 border-hur-yellow bg-white/10">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-hur-yellow block">POINT GUARD</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/FFD700/111111?text=T.LEE+01');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">T. LEE</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">18.3 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">9.5 ast</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <!-- Starter 2: Shooting Guard -->
+                    <div onclick="openModal('Alex Rivers', 'Shooting Guard', '6\'5\'\'', '21.0', '3.5', '4.2', 'The sharpshooter, anticipated to break league records for 3-pointers. He projects as the primary scoring threat.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer hover:bg-white/10 transition group flex flex-col border-t-4 border-hur-orange">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-400 block">SHOOTING GD</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/FF6600/FFFFFF?text=A.RIVERS+05');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">A. RIVERS</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">21.0 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">45% 3PT</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Starter 3: Small Forward -->
+                    <div onclick="openModal('Kaelen Jones', 'Small Forward', '6\'7\'\'', '16.8', '5.5', '3.0', 'The versatile two-way prospect, Kaelen is anticipated to handle tough defensive assignments and stretches the floor offensively.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer hover:bg-white/10 transition group flex flex-col border-t-4 border-hur-orange">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-400 block">SMALL FWD</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/111111/FF6600?text=K.JONES+13');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">K. JONES</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">16.8 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">5.5 reb</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Starter 4: Power Forward -->
+                    <div onclick="openModal('Jamal King', 'Power Forward', '6\'8\'\'', '24.5', '8.2', '3.1', 'Anticipated to be the heart of the Hurricane frontcourt, known for explosive dunks and lockdown defense in the ABA.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer hover:bg-white/10 transition group flex flex-col border-t-4 border-hur-orange">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-400 block">POWER FWD</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/FFD700/111111?text=J.KING+23');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">J. KING</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">24.5 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">8.2 reb</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Starter 5: Center -->
+                    <div onclick="openModal('Marcus Dane', 'Center', '6\'11\'\'', '14.2', '11.5', '1.2', 'Projected as a dominant force and rebounding machine, Marcus is anticipated to anchor the paint on both ends of the floor.')"
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer hover:bg-white/10 transition group flex flex-col border-t-4 border-hur-orange">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-400 block">CENTER</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/111111/FFD700?text=M.DANE+34');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">M. DANE</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">14.2 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">11.5 reb</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reserve 1: 6th Man / Guard (Trey Johnson) -->
+                    <div onclick="openModal('Trey Johnson', 'Guard', '6\'3\'\'', '15.5', '2.2', '3.8', 'Anticipated to provide instant offense off the bench, Trey is expected to be a high-energy spark plug for the second unit.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer opacity-80 hover:opacity-100 transition group flex flex-col border-t-4 border-gray-500">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-500 block">RESERVE G</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/FF6600/111111?text=T.JOHNSON+00');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">T. JOHNSON</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">15.5 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">48% FG</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reserve 2: Forward (Samir Patel) -->
+                    <div onclick="openModal('Samir Patel', 'Forward', '6\'9\'\'', '9.1', '6.0', '1.0', 'Expected to be a defensive stopper and strong rebounder, Samir is anticipated to be vital to the second-unit defense.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer opacity-80 hover:opacity-100 transition group flex flex-col border-t-4 border-gray-500">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-500 block">RESERVE F</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/111111/FFD700?text=S.PATEL+42');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">S. PATEL</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">9.1 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">6.0 reb</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reserve 3: Guard (Nina Lopez) -->
+                    <div onclick="openModal('Nina Lopez', 'Guard', '5\'9\'\'', '7.8', '1.5', '4.0', 'Projected as a quick and energetic reserve, Nina is anticipated to be known for disrupting passing lanes and hitting clutch free throws.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer opacity-80 hover:opacity-100 transition group flex flex-col border-t-4 border-gray-500">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-500 block">RESERVE G</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/FF6600/111111?text=N.LOPEZ+14');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">N. LOPEZ</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">7.8 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">4.0 ast</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reserve 4: Center/Forward (Darius Green) -->
+                    <div onclick="openModal('Darius Green', 'Center/F', '7\'0\'\'', '5.5', '7.1', '0.5', 'Anticipated to provide essential size and shot-blocking capability off the bench, Darius is the tallest prospect on the roster.')" 
+                        class="forecast-card min-w-[220px] rounded-lg p-4 snap-center cursor-pointer opacity-80 hover:opacity-100 transition group flex flex-col border-t-4 border-gray-500">
+                        <div class="text-center border-b border-gray-700 pb-2 mb-4">
+                            <span class="text-sm font-bold text-gray-500 block">RESERVE C</span>
+                        </div>
+                        <div class="flex flex-col items-center flex-1">
+                             <div class="player-circle" style="background-image: url('https://placehold.co/150x150/111111/FFFFFF?text=D.GREEN+50');"></div>
+                            <h3 class="text-xl font-display uppercase text-white mb-1">D. GREEN</h3>
+                            <div class="mt-auto w-full">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>High</span>
+                                    <span class="text-white font-bold">5.5 pts</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Low</span>
+                                    <span class="text-hur-yellow font-bold">7.1 reb</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Schedule & Stats -->
+        <section class="pt-20 pb-10 bg-white text-black">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-10">
+                    <h2 class="text-5xl font-display text-hur-black uppercase">Upcoming <span class="text-hur-orange">Games</span></h2>
+                    <p class="text-gray-500 text-xl font-bold uppercase tracking-widest mt-2">2026-27 Season Schedule</p>
+                </div>
+                <div class="max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                    <div id="full-schedule-container" class="flex flex-col gap-4">
+                        <!-- Content Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA League Stats Generator Section -->
+        <section id="aba-stats" class="py-16 bg-zinc-900 text-white border-t border-gray-800">
+            <div class="max-w-5xl mx-auto px-4">
+                <div class="text-center mb-8">
+                    <h3 class="text-4xl font-display uppercase">League <span class="text-hur-yellow">Standings</span></h3>
+                    <p class="text-gray-400 text-sm mt-2 flex items-center justify-center gap-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        LIVE: 2026-27 Season Projection
+                    </p>
+                </div>
+
+                <div class="bg-hur-black border border-gray-700 rounded-xl overflow-hidden shadow-2xl">
+                    <!-- Controls -->
+                    <div class="flex flex-wrap border-b border-gray-700">
+                        <button onclick="updateStats('South')" id="btn-South" class="stats-btn active flex-1 py-4 px-6 text-center font-bold uppercase hover:bg-gray-800 transition border-b-4 border-transparent">Southern</button>
+                        <button onclick="updateStats('West')" id="btn-West" class="stats-btn flex-1 py-4 px-6 text-center font-bold uppercase hover:bg-gray-800 transition border-b-4 border-transparent">Western</button>
+                        <button onclick="updateStats('East')" id="btn-East" class="stats-btn flex-1 py-4 px-6 text-center font-bold uppercase hover:bg-gray-800 transition border-b-4 border-transparent">Eastern</button>
+                        <button onclick="updateStats('NorthCentral')" id="btn-NorthCentral" class="stats-btn flex-1 py-4 px-6 text-center font-bold uppercase hover:bg-gray-800 transition border-b-4 border-transparent">N. Central</button>
+                    </div>
+
+                    <!-- Table Display -->
+                    <div class="p-6 overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-gray-500 text-xs uppercase tracking-wider border-b border-gray-800">
+                                    <th class="pb-3 pl-2">Rank</th>
+                                    <th class="pb-3">Team</th>
+                                    <th class="pb-3 text-center">W</th>
+                                    <th class="pb-3 text-center">L</th>
+                                    <th class="pb-3 text-center">PCT</th>
+                                    <th class="pb-3 text-right pr-2">GB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stats-table-body" class="text-sm">
+                                <!-- Content Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-gray-900 px-6 py-3 text-xs text-center text-gray-500 uppercase tracking-widest border-t border-gray-800">
+                        Official ABA Data Source • Updated Hourly
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: COMMUNITY -->
+    <!-- ========================================== -->
+    <div id="page-community" class="page-section">
+        <!-- Hero for Community Page -->
+        <div class="bg-hur-black text-white py-16 mb-12 skew-divider relative overflow-hidden">
+            <div class="absolute inset-0 bg-[url('https://placehold.co/1200x600/111111/333333?text=Community+Growth')] bg-cover bg-center opacity-20"></div>
+            <div class="max-w-7xl mx-auto px-4 relative z-10">
+                 <span class="text-hur-orange font-bold uppercase tracking-[0.2em] mb-2 block">Our Commitment</span>
+                 <h1 class="text-5xl md:text-7xl font-display uppercase leading-tight">COMMUNITY & <span class="text-hur-yellow">DEVELOPMENT</span></h1>
+                 <p class="text-gray-300 mt-4 text-xl max-w-2xl">Building a stronger Hawthorne through sports, revitalization, and strategic partnerships.</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="flex flex-col lg:flex-row gap-12">
+                
+                <!-- Main Content -->
+                <div class="lg:w-2/3 space-y-12">
+                    
+                    <!-- 1. HCCP / Arena Project (MOVED TO TOP) -->
+                    <div class="bg-hur-black border border-gray-800 rounded-xl p-8 shadow-lg">
+                        <div class="flex items-center gap-4 mb-6 border-b border-gray-800 pb-6">
+                            <div class="w-16 h-16 bg-hur-black border-2 border-white rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-landmark text-3xl text-hur-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-display text-white">Hawthorne Community Catalyst Project</h3>
+                                <p class="text-gray-400 font-bold uppercase text-sm">Future Arena Authority (HAA)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prose prose-invert max-w-none">
+                            <!-- Proposal Disclaimer -->
+                            <div class="bg-yellow-900/20 border border-yellow-700/50 p-4 rounded mb-6 text-sm text-yellow-200 italic">
+                                <i class="fa-solid fa-circle-info mr-2 text-hur-yellow"></i> 
+                                <strong>Project Status:</strong> This is a formal proposal from the Hawthorne Hurricane organization to establish a municipal arena authority and revitalize the community. It is currently in the visioning phase.
+                            </div>
+
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                The <strong>Hawthorne Community Catalyst Project (HCCP)</strong> is an ambitious initiative to revitalize local infrastructure. A key component is the establishment of the <strong>Hawthorne Arena Authority (HAA)</strong>, dedicated to the planning and construction of a modern, multi-purpose arena.
+                            </p>
+                            <div class="bg-gradient-to-r from-zinc-800 to-black p-4 rounded-lg border border-gray-700">
+                                <h4 class="text-hur-orange font-bold uppercase mb-2">Core Responsibilities</h4>
+                                <ul class="space-y-2 text-sm text-gray-300">
+                                    <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Strategic Planning & Design</li>
+                                    <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Sustainable Financing</li>
+                                    <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Construction Management</li>
+                                    <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Ongoing Operations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Community Achievement Awards -->
+                    <div class="bg-hur-black border border-gray-800 rounded-xl p-8 shadow-lg">
+                        <div class="flex items-center gap-4 mb-6 border-b border-gray-800 pb-6">
+                            <div class="w-16 h-16 bg-hur-black border-2 border-hur-yellow rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-trophy text-3xl text-hur-yellow"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-display text-white">Hawthorne Community Achievement Awards</h3>
+                                <p class="text-hur-yellow font-bold uppercase text-sm">Investing in Our Future</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prose prose-invert max-w-none">
+                            <p class="text-gray-300 text-lg leading-relaxed mb-4">
+                                Hawthorne Hurricane, the newly established ABA basketball team launching in the 2026-2027 season, is committed to investing in our community. We have established a <strong>$2,000 Community Awards Program</strong>, managed by the nationally recognized non-profit, Scholarship America.
+                            </p>
+                            <div class="bg-zinc-800 p-4 rounded-lg border-l-4 border-hur-orange text-gray-300">
+                                <i class="fa-solid fa-handshake-angle text-hur-orange mr-2"></i>
+                                We respectfully request the Mayor’s Office to provide official city endorsement and branding for this initiative. This partnership will establish the awards as a credible, city-sanctioned institution, providing maximum visibility for the city's commitment to its residents.
+                            </div>
+                        </div>
+                    </div>
+                    <!-- END Community Achievement Awards -->
+
+                    <!-- 2. CRA (Community Redevelopment Agency) -->
+                    <div class="bg-hur-black border border-gray-800 rounded-xl p-8 shadow-lg">
+                        <div class="flex items-center gap-4 mb-6 border-b border-gray-800 pb-6">
+                            <div class="w-16 h-16 bg-hur-black border-2 border-hur-orange rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-briefcase text-3xl text-hur-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-display text-white">Community Redevelopment Agency (CRA)</h3>
+                                <p class="text-hur-orange font-bold uppercase text-sm">Economic Revitalization</p>
+                            </div>
+                        </div>
+                        
+                        <div class="prose prose-invert max-w-none">
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                The <strong>Community Redevelopment Agency (CRA)</strong> drives economic revitalization by creating a re-investment environment that attracts private capital to our target areas.
+                            </p>
+
+                            <!-- City Mission Statement (Integrated as Small Quote Box, no image) -->
+                            <div class="my-8 p-4 border-l-4 border-hur-yellow bg-zinc-800/50 rounded-r-lg">
+                                <span class="text-hur-yellow font-bold text-xs uppercase block mb-2">City Mission</span>
+                                <p class="text-gray-400 text-sm italic leading-relaxed">
+                                    "The City of Hawthorne is dedicated to preserving our rich agricultural heritage while fostering economic growth. We strive to enhance the quality of life for our residents by supporting a thriving business community and maintaining our beautiful natural resources."
+                                </p>
+                            </div>
+
+                            <p class="text-gray-300 mb-6">We are committed to fostering growth through:</p>
+                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <li class="bg-zinc-800 p-4 rounded-lg">
+                                    <h5 class="text-hur-yellow font-bold uppercase mb-2">Renovation & Restoration</h5>
+                                    <p class="text-sm text-gray-400">Promoting improvements to existing buildings and infrastructure.</p>
+                                </li>
+                                <li class="bg-zinc-800 p-4 rounded-lg">
+                                    <h5 class="text-hur-yellow font-bold uppercase mb-2">New Construction</h5>
+                                    <p class="text-sm text-gray-400">Encouraging new developments to expand our economic base.</p>
+                                </li>
+                                <li class="bg-zinc-800 p-4 rounded-lg">
+                                    <h5 class="text-hur-yellow font-bold uppercase mb-2">Infrastructure Funding</h5>
+                                    <p class="text-sm text-gray-400">Acquiring funds to improve taxable value and attract investment dollars.</p>
+                                </li>
+                                <li class="bg-zinc-800 p-4 rounded-lg">
+                                    <h5 class="text-hur-yellow font-bold uppercase mb-2">Business Support</h5>
+                                    <p class="text-sm text-gray-400">Assisting merchants in attracting customers and creating local jobs.</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sidebar / CTA -->
+                <div class="lg:w-1/3">
+                    <div class="bg-zinc-800 rounded-xl p-6 border-t-4 border-hur-yellow mb-6 sticky top-24">
+                        <h4 class="text-xl font-bold text-white mb-4 uppercase">Community Goals</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                    <span>Economic Revitalization</span>
+                                    <span class="text-hur-yellow">Ongoing</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-hur-yellow h-2 rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-gray-400 mb-1">
+                                    <span>Arena Planning</span>
+                                    <span class="text-hur-orange">Phase 1</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-hur-orange h-2 rounded-full" style="width: 15%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-gray-700">
+                            <h3 class="text-lg font-bold uppercase mb-2 text-white">Get Involved</h3>
+                            <p class="mb-4 text-sm text-gray-400">Join town halls and planning meetings to shape the future of Hawthorne.</p>
+                            <button onclick="alert('You have been added to the mailing list.')" class="w-full bg-hur-orange text-white py-3 rounded font-bold uppercase hover:bg-white hover:text-black transition">Stay Informed</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: SHOP -->
+    <!-- ========================================== -->
+    <div id="page-shop" class="page-section">
+        <div class="bg-hur-black text-white py-12 mb-12 skew-divider">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                 <h1 class="text-6xl font-display uppercase">Team <span class="text-hur-orange">Store</span></h1>
+                 <p class="text-gray-400 mt-2">Official Merchandise of the Hawthorne Hurricane</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Product 1: Official Home Jersey (Static Placeholder) -->
+                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden group hover:shadow-2xl transition duration-300">
+                    <div id="jersey-mockup" class="merch-placeholder h-64">
+                         <img src="https://placehold.co/600x600/FF6600/111111?text=OFFICIAL+JERSEY" alt="Official Home Jersey" class="w-full h-auto object-cover rounded-lg">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-xl">Official Home Jersey</h3>
+                            <span class="font-display text-2xl text-hur-orange">$89.99</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4">Authentic on-court jersey. Breathable fabric with stitched logo.</p>
+                        <button class="w-full bg-black text-white py-3 font-bold uppercase hover:bg-hur-orange transition rounded">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Product 2: Snapback Cap (Static Placeholder) -->
+                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden group hover:shadow-2xl transition duration-300">
+                    <div id="cap-mockup" class="merch-placeholder h-64">
+                         <img src="https://placehold.co/600x600/111111/FFD700?text=SNAPBACK+CAP" alt="Snapback Cap" class="w-full h-auto object-cover rounded-lg">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-xl">Snapback Cap</h3>
+                            <span class="font-display text-2xl text-hur-orange">$29.99</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4">Classic snapback with 3D embroidered Hurricane logo.</p>
+                        <button class="w-full bg-black text-white py-3 font-bold uppercase hover:bg-hur-orange transition rounded">Add to Cart</button>
+                    </div>
+                </div>
+
+                <!-- Product 3: Warmup Hoodie (Static Placeholder) -->
+                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden group hover:shadow-2xl transition duration-300">
+                    <div id="hoodie-mockup" class="merch-placeholder h-64">
+                         <img src="https://placehold.co/600x600/333333/FF6600?text=WARMUP+HOODIE" alt="Warmup Hoodie" class="w-full h-auto object-cover rounded-lg">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-xl">Warmup Hoodie</h3>
+                            <span class="font-display text-2xl text-hur-orange">$54.99</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4">Performance fleece hoodie worn by players during shootaround.</p>
+                        <button class="w-full bg-black text-white py-3 font-bold uppercase hover:bg-hur-orange transition rounded">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: MEDIA -->
+    <!-- ========================================== -->
+    <div id="page-media" class="page-section">
+        <div class="bg-hur-black text-white py-12 mb-12 border-b border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                 <h1 class="text-6xl font-display uppercase">Media <span class="text-hur-yellow">Zone</span></h1>
+                 <p class="text-gray-400 mt-2">Latest Highlights, Interviews, and Press Conferences</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            
+            <!-- NEW: Storm Chaser Subscription Banner -->
+            <div class="bg-gradient-to-r from-hur-orange to-hur-yellow rounded-xl p-8 mb-16 relative overflow-hidden border border-white/30 shadow-2xl">
+                <div class="absolute inset-0 opacity-20">
+                    <!-- Subtle background storm pattern -->
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <path d="M10 50 Q 30 20 50 50 T 90 50" fill="none" stroke="white" stroke-width="2" stroke-dasharray="5 10" opacity="0.3" />
+                        <circle cx="50" cy="50" r="15" fill="none" stroke="white" stroke-width="3" opacity="0.4" />
+                    </svg>
+                </div>
+                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="text-left">
+                        <div class="flex items-center gap-3 mb-2">
+                            <!-- Lightning Bolt Icon -->
+                            <i class="fa-solid fa-bolt text-4xl text-hur-black"></i> 
+                            <h3 class="text-3xl font-display uppercase text-hur-black">Storm <span class="text-white">Chaser</span></h3>
+                        </div>
+                        <p class="text-black text-xl font-display uppercase -mt-2 mb-4">Keep Your Eye On The Storm</p>
+                        <p class="text-black max-w-lg font-medium">Access exclusive content and stay tuned to our community growth near and far.</p>
+                        <ul class="text-black text-sm list-disc list-inside mt-2 font-medium space-y-1">
+                            <li>All Game Coverage: Play-by-play highlights and on-demand game reels</li>
+                            <li>Team Access: Exclusive player interviews and behind-the-scenes content</li>
+                            <li>Community Intel: Local news, proposal updates, and HAA Project Status</li>
+                            <li>Access to archived games and general media content</li>
+                        </ul>
+                    </div>
+                    <div class="w-full md:w-auto bg-black/10 p-4 rounded-lg backdrop-blur-sm border border-black/10">
+                        <form class="flex flex-col gap-3" onsubmit="event.preventDefault(); alert('Trial Activated! Check your email for login details.')">
+                            <label class="text-xs text-black uppercase font-bold">Start Your 7-Day Free Trial</label>
+                            <div class="flex gap-2">
+                                <input type="email" placeholder="Enter email" class="bg-white/90 text-black px-4 py-2 rounded border border-gray-400 focus:outline-none focus:border-hur-black w-full md:w-64">
+                                <button class="bg-hur-black hover:bg-gray-800 text-white px-6 py-2 rounded font-bold uppercase transition shadow-lg">Start Free Trial</button>
+                            </div>
+                            <p class="text-xs text-black/80 text-center mt-2">
+                                *Subscription automatically renews at $4.99/month after trial.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- END NEW: Storm Chaser Subscription Banner -->
+
+
+            <!-- Highlights Section -->
+            <h2 class="text-3xl font-display text-white mb-8 border-l-4 border-hur-orange pl-4">Game Highlights</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <!-- Video 1 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-2xl cursor-pointer bg-black aspect-video border border-gray-800 hover:border-hur-orange transition">
+                    <div class="absolute inset-0 bg-gray-800 opacity-50 group-hover:opacity-30 transition"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 bg-hur-orange rounded-full flex items-center justify-center pl-1 group-hover:scale-110 transition shadow-[0_0_20px_rgba(255,102,0,0.6)]">
+                            <i class="fa-solid fa-play text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-6 w-full bg-gradient-to-t from-black to-transparent">
+                        <span class="bg-hur-yellow text-black text-xs font-bold px-2 py-1 rounded">HIGHLIGHTS</span>
+                        <h3 class="text-2xl font-bold mt-2 text-white">Hurricane vs. Knights: Recap</h3>
+                        <p class="text-gray-300 text-sm">Jamal King drops 32 points in thrilling overtime victory.</p>
+                    </div>
+                </div>
+
+                <!-- Video 2 -->
+                <div class="group relative rounded-xl overflow-hidden shadow-2xl cursor-pointer bg-black aspect-video border border-gray-800 hover:border-hur-orange transition">
+                    <div class="absolute inset-0 bg-gray-800 opacity-50 group-hover:opacity-30 transition"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 bg-hur-orange rounded-full flex items-center justify-center pl-1 group-hover:scale-110 transition shadow-[0_0_20px_rgba(255,102,0,0.6)]">
+                            <i class="fa-solid fa-play text-white text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-6 w-full bg-gradient-to-t from-black to-transparent">
+                        <span class="bg-hur-yellow text-black text-xs font-bold px-2 py-1 rounded">INTERVIEW</span>
+                        <h3 class="text-2xl font-bold mt-2 text-white">Post-Game: Tyson Lee</h3>
+                        <p class="text-gray-300 text-sm">Captain Lee discusses the team's defensive improvements.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Press Room Section -->
+            <div class="border-t border-gray-800 pt-12">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-3xl font-display text-white border-l-4 border-hur-yellow pl-4">Press Room</h2>
+                    <button class="text-sm text-hur-orange hover:text-white uppercase font-bold">View Archive <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Press Release 1 -->
+                    <div class="bg-hur-black p-6 rounded-lg border-t-4 border-hur-yellow border-x border-b border-gray-800 cursor-pointer hover:border-gray-600 transition hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-hur-yellow text-xs font-bold uppercase tracking-wider">Proposal</span>
+                            <span class="text-gray-500 text-xs">Nov 27, 2025</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-hur-orange transition">HCCP Unveils Vision for Hawthorne Arena Authority</h3>
+                        <p class="text-gray-400 text-sm mb-4 line-clamp-2">The Hawthorne Community Catalyst Project formally proposes the creation of the HAA to oversee the planning, financing, and construction of a new multi-purpose arena.</p>
+                        <button class="text-hur-orange text-sm font-bold uppercase hover:text-white transition">Read Full Release <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+
+                    <!-- Press Release for Awards -->
+                    <div class="bg-hur-black p-6 rounded-lg border-t-4 border-hur-orange border-x border-b border-gray-800 cursor-pointer hover:border-gray-600 transition hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-hur-yellow text-xs font-bold uppercase tracking-wider">Community Award</span>
+                            <span class="text-gray-500 text-xs">Dec 5, 2025</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-hur-orange transition">Proposal for The Hawthorne Community Achievement Awards</h3>
+                        <p class="text-gray-400 text-sm mb-4 line-clamp-2">The Hawthorne Hurricane requests city endorsement for a new $2,000 awards program, managed by Scholarship America, to invest in the community's future.</p>
+                        <button class="text-hur-orange text-sm font-bold uppercase hover:text-white transition">Read Full Release <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+                    
+                    <!-- Press Release 2 -->
+                    <div class="bg-hur-black p-6 rounded-lg border-t-4 border-hur-yellow border-x border-b border-gray-800 cursor-pointer hover:border-gray-600 transition hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-hur-yellow text-xs font-bold uppercase tracking-wider">Team News</span>
+                            <span class="text-gray-500 text-xs">Nov 20, 2025</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-hur-orange transition">ABA Basketball Comes to Hawthorne</h3>
+                        <p class="text-gray-400 text-sm mb-4 line-clamp-2">Official announcement: The American Basketball Association (ABA) awards a new franchise to the city of Hawthorne, bringing professional hoops to the community.</p>
+                        <button class="text-hur-orange text-sm font-bold uppercase hover:text-white transition">Read Full Release <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+
+                    <!-- Press Release 4 -->
+                    <div class="bg-hur-black p-6 rounded-lg border-t-4 border-hur-orange border-x border-b border-gray-800 cursor-pointer hover:border-gray-600 transition hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-hur-yellow text-xs font-bold uppercase tracking-wider">Opportunities</span>
+                            <span class="text-gray-500 text-xs">Nov 10, 2025</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-hur-orange transition">Seeking Local Volunteer Talent</h3>
+                        <p class="text-gray-400 text-sm mb-4 line-clamp-2">The Hurricane organization is calling on the community! We are seeking passionate volunteers for game day operations, media, and community outreach.</p>
+                        <button class="text-hur-orange text-sm font-bold uppercase hover:text-white transition">Read Full Release <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: TICKETS -->
+    <!-- ========================================== -->
+    <div id="page-tickets" class="page-section">
+        <div class="bg-zinc-900 text-white py-12 mb-12 border-b border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                 <h1 class="text-6xl font-display uppercase">Ticket <span class="text-hur-yellow">Center</span></h1>
+                 <p class="text-gray-400 mt-2">Secure Your Seat in the Eye of the Storm</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Tier 1: Tropical Storm (Standard) -->
+                <div class="ticket-card bg-zinc-900 rounded-xl overflow-hidden border border-gray-800 flex flex-col">
+                    <div class="bg-gray-800 p-4 text-center">
+                        <h3 class="text-hur-white font-bold text-xl uppercase">Tropical Storm</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Standard Entry</p>
+                    </div>
+                    <div class="p-8 text-center flex-1 flex flex-col justify-center">
+                        <div class="text-5xl font-display text-hur-white mb-2">$15</div>
+                        <p class="text-gray-400 text-sm mb-6">per game</p>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> General Admission</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> Upper Level Seating</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> Access to Fan Zone</li>
+                        </ul>
+                        <button class="w-full bg-white text-black py-3 rounded font-bold uppercase hover:bg-hur-orange hover:text-white transition mt-auto">Select</button>
+                    </div>
+                </div>
+
+                <!-- Tier 2: Gale Force (Preferred) -->
+                <div class="ticket-card bg-zinc-900 rounded-xl overflow-hidden border-t-4 border-hur-orange flex flex-col relative transform md:-translate-y-2">
+                    <div class="absolute top-0 right-0 bg-hur-orange text-white text-xs font-bold px-2 py-1">POPULAR</div>
+                    <div class="bg-zinc-800 p-4 text-center">
+                        <h3 class="text-hur-orange font-bold text-xl uppercase">Gale Force</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Preferred Seating</p>
+                    </div>
+                    <div class="p-8 text-center flex-1 flex flex-col justify-center">
+                        <div class="text-5xl font-display text-hur-white mb-2">$35</div>
+                        <p class="text-gray-400 text-sm mb-6">per game</p>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> Lower Bowl Access</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> Reserved Seating</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-hur-orange mr-2"></i> $5 Concession Credit</li>
+                        </ul>
+                        <button class="w-full bg-hur-orange text-white py-3 rounded font-bold uppercase hover:bg-white hover:text-black transition mt-auto">Select</button>
+                    </div>
+                </div>
+
+                <!-- Tier 3: The Eye (VIP) -->
+                <div class="ticket-card bg-zinc-900 rounded-xl overflow-hidden border-t-4 border-hur-yellow flex flex-col transform md:-translate-y-4 shadow-2xl shadow-yellow-500/10">
+                    <div class="bg-zinc-800 p-4 text-center">
+                        <h3 class="text-hur-yellow font-bold text-xl uppercase">The Eye</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">VIP Pass</p>
+                    </div>
+                    <div class="p-8 text-center flex-1 flex flex-col justify-center">
+                        <div class="text-5xl font-display text-hur-white mb-2">$75</div>
+                        <p class="text-gray-400 text-sm mb-6">per game</p>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300">
+                            <li class="flex items-center"><i class="fa-solid fa-star text-hur-yellow mr-2"></i> Courtside/Club Seating</li>
+                            <li class="flex items-center"><i class="fa-solid fa-star text-hur-yellow mr-2"></i> VIP Lounge Access</li>
+                            <li class="flex items-center"><i class="fa-solid fa-star text-hur-yellow mr-2"></i> Free Parking Pass</li>
+                            <li class="flex items-center"><i class="fa-solid fa-star text-hur-yellow mr-2"></i> Meet & Greet Access</li>
+                        </ul>
+                        <button class="w-full bg-hur-yellow text-black py-3 rounded font-bold uppercase hover:bg-white transition mt-auto">Select</button>
+                    </div>
+                </div>
+
+                <!-- Tier 4: Category 5 (Season Pass) -->
+                <div class="ticket-card bg-gradient-to-b from-zinc-800 to-black rounded-xl overflow-hidden border border-gray-700 flex flex-col">
+                    <div class="bg-black p-4 text-center border-b border-gray-800">
+                        <h3 class="text-white font-bold text-xl uppercase">Category 5</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Season Pass</p>
+                    </div>
+                    <div class="p-8 text-center flex-1 flex flex-col justify-center">
+                        <div class="text-5xl font-display text-hur-white mb-2">$300</div>
+                        <p class="text-gray-400 text-sm mb-6">full season</p>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300">
+                            <li class="flex items-center"><i class="fa-solid fa-crown text-gray-500 mr-2"></i> All Home Games</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-gray-500 mr-2"></i> Exclusive Jersey</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-gray-500 mr-2"></i> Playoff Priority</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-gray-500 mr-2"></i> 20% Store Discount</li>
+                        </ul>
+                        <button class="w-full border border-white text-white py-3 rounded font-bold uppercase hover:bg-white hover:text-black transition mt-auto">Join The Club</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: TRYOUTS (NEW) -->
+    <!-- ========================================== -->
+    <div id="page-tryouts" class="page-section">
+        <div class="bg-gradient-to-r from-hur-orange to-red-600 text-white py-16 mb-12 skew-divider">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                 <h1 class="text-6xl font-display uppercase">Talent <span class="text-hur-black">Registration</span></h1>
+                 <p class="text-white mt-2 text-xl">Join the Storm</p>
+            </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="bg-zinc-900 border border-gray-800 rounded-xl p-8 shadow-2xl">
+                <form class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">First Name</label>
+                            <input type="text" class="w-full p-3 rounded form-input" placeholder="Enter first name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Last Name</label>
+                            <input type="text" class="w-full p-3 rounded form-input" placeholder="Enter last name">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Email Address</label>
+                            <input type="email" class="w-full p-3 rounded form-input" placeholder="Enter email address">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Phone Number</label>
+                            <input type="tel" class="w-full p-3 rounded form-input" placeholder="(555) 555-5555">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Position</label>
+                            <select class="w-full p-3 rounded form-input">
+                                <option>Point Guard</option>
+                                <option>Shooting Guard</option>
+                                <option>Small Forward</option>
+                                <option>Power Forward</option>
+                                <option>Center</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Height</label>
+                            <input type="text" class="w-full p-3 rounded form-input" placeholder="e.g. 6'5&quot;">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Weight</label>
+                            <input type="text" class="w-full p-3 rounded form-input" placeholder="e.g. 210 lbs">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 mb-2 uppercase">Playing Experience</label>
+                        <textarea class="w-full p-3 rounded form-input h-32" placeholder="List high school, college, or pro experience..."></textarea>
+                    </div>
+
+                    <button type="button" onclick="alert('Registration Submitted! Please check your email for payment instructions.')" class="w-full bg-hur-orange text-white font-bold uppercase py-4 rounded hover:bg-hur-yellow hover:text-black transition text-xl shadow-lg shadow-orange-600/30">
+                        Submit Registration
+                    </button>
+                </form>
+
+                <!-- Fine Print Section -->
+                <div class="mt-8 pt-6 border-t border-gray-800 text-center">
+                    <h4 class="text-gray-500 text-sm font-bold uppercase mb-2">Important Information</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed max-w-lg mx-auto">
+                        All participants must sign a liability waiver upon arrival. Please bring appropriate basketball attire and shoes. 
+                        A non-refundable <span class="text-gray-400 font-bold">$75.00 registration fee</span> is required to secure your tryout spot. 
+                        Payment details will be sent to the registered email address. Walk-ins are subject to availability and an increased fee.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: CAREERS (NEW) -->
+    <!-- ========================================== -->
+    <div id="page-careers" class="page-section">
+        <!-- Hero for Careers Page -->
+        <div class="bg-gradient-to-r from-gray-900 to-black text-white py-16 mb-12 skew-divider relative overflow-hidden">
+            <div class="absolute inset-0 bg-[url('https://placehold.co/1200x600/111111/333333?text=Team+Huddle')] bg-cover bg-center opacity-20"></div>
+            <div class="max-w-7xl mx-auto px-4 relative z-10 text-center">
+                 <span class="text-hur-orange font-bold uppercase tracking-[0.2em] mb-2 block">Inaugural Season</span>
+                 <h1 class="text-5xl md:text-7xl font-display uppercase leading-tight">Join Our <span class="text-hur-yellow">Championship Staff</span></h1>
+                 <p class="text-gray-300 mt-4 text-xl max-w-2xl mx-auto">Looking to bolster your resume? Join a professional ABA organization from the ground up and help build a legacy in Hawthorne.</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                <!-- Job Card 1 -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-xl p-8 hover:border-hur-orange transition group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-hur-orange transition">Head Coach</h3>
+                            <span class="text-sm text-gray-400">Full Time • Basketball Ops</span>
+                        </div>
+                        <span class="bg-hur-orange/20 text-hur-orange text-xs font-bold px-2 py-1 rounded uppercase">Priority</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm leading-relaxed">
+                        Lead the Hawthorne Hurricane in our inaugural season. We are seeking an experienced leader with a proven track record of player development and game strategy to build a championship culture from day one.
+                    </p>
+                    <ul class="mb-6 space-y-2 text-sm text-gray-500">
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Develop practice plans & game strategies</li>
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Scout opponents & recruit talent</li>
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Represent the team in media & community</li>
+                    </ul>
+                    <button class="w-full border border-gray-600 text-white py-2 rounded uppercase font-bold hover:bg-hur-orange hover:border-hur-orange transition text-sm">Apply Now</button>
+                </div>
+
+                <!-- Job Card 2 -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-xl p-8 hover:border-hur-yellow transition group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-hur-yellow transition">Team Managers</h3>
+                            <span class="text-sm text-gray-400">Part Time / Internship • Operations</span>
+                        </div>
+                        <span class="bg-hur-yellow/20 text-hur-yellow text-xs font-bold px-2 py-1 rounded uppercase">Open</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm leading-relaxed">
+                        Essential support for basketball operations. Assist with equipment, travel logistics, practice setup, and game-day coordination. Perfect for individuals seeking a career in sports management.
+                    </p>
+                    <ul class="mb-6 space-y-2 text-sm text-gray-500">
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Manage equipment inventory</li>
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Coordinate travel & meals</li>
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Assist coaching staff during games</li>
+                    </ul>
+                    <button class="w-full border border-gray-600 text-white py-2 rounded uppercase font-bold hover:bg-hur-yellow hover:text-black hover:border-hur-yellow transition text-sm">Apply Now</button>
+                </div>
+
+                <!-- Job Card 3 -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-xl p-8 hover:border-hur-orange transition group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-hur-orange transition">Social Media Specialist</h3>
+                            <span class="text-sm text-gray-400">Internship / Volunteer • Media</span>
+                        </div>
+                        <span class="bg-hur-orange/20 text-hur-orange text-xs font-bold px-2 py-1 rounded uppercase">Open</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm leading-relaxed">
+                        Be the voice of the storm. Create engaging content for Instagram, Twitter/X, and TikTok. Capture the excitement of our inaugural season and build our digital fan base.
+                    </p>
+                    <ul class="mb-6 space-y-2 text-sm text-gray-500">
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Content creation & scheduling</li>
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Live game-day updates</li>
+                        <li><i class="fa-solid fa-check text-hur-orange mr-2"></i> Graphic design & video editing</li>
+                    </ul>
+                    <button class="w-full border border-gray-600 text-white py-2 rounded uppercase font-bold hover:bg-hur-orange hover:border-hur-orange transition text-sm">Apply Now</button>
+                </div>
+
+                <!-- Job Card 4 -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-xl p-8 hover:border-hur-yellow transition group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-hur-yellow transition">Game Day Volunteers</h3>
+                            <span class="text-sm text-gray-400">Volunteer • Events</span>
+                        </div>
+                        <span class="bg-hur-yellow/20 text-hur-yellow text-xs font-bold px-2 py-1 rounded uppercase">Multiple Roles</span>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm leading-relaxed">
+                        Join our passionate volunteer staff and be part of the action. We need energetic individuals for ticket taking, ushering, fan engagement, and court-side operations.
+                    </p>
+                    <ul class="mb-6 space-y-2 text-sm text-gray-500">
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Gain event management experience</li>
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Network with sports professionals</li>
+                        <li><i class="fa-solid fa-check text-hur-yellow mr-2"></i> Receive team gear & perks</li>
+                    </ul>
+                    <button class="w-full border border-gray-600 text-white py-2 rounded uppercase font-bold hover:bg-hur-yellow hover:text-black hover:border-hur-yellow transition text-sm">Apply Now</button>
+                </div>
+            </div>
+
+            <!-- General Application Form -->
+            <div class="max-w-3xl mx-auto bg-zinc-800 p-8 rounded-xl border-t-4 border-hur-orange shadow-2xl">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-display uppercase text-white">General Application</h3>
+                    <p class="text-gray-400 text-sm mt-2">Don't see a specific role? We are always looking for talent. Tell us how you can help the Hurricane win.</p>
+                </div>
+                <form class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" class="w-full p-3 rounded form-input" placeholder="First Name">
+                        <input type="text" class="w-full p-3 rounded form-input" placeholder="Last Name">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="email" class="w-full p-3 rounded form-input" placeholder="Email Address">
+                        <input type="tel" class="w-full p-3 rounded form-input" placeholder="Phone Number">
+                    </div>
+                    <select class="w-full p-3 rounded form-input">
+                        <option>Area of Interest...</option>
+                        <option>Coaching Staff</option>
+                        <option>Team Management / Operations</option>
+                        <option>Marketing / Social Media</option>
+                        <option>Sales / Sponsorships</option>
+                        <option>Volunteer / Internship</option>
+                    </select>
+                    <textarea class="w-full p-3 rounded form-input h-32" placeholder="Briefly describe your experience and why you want to join the Hawthorne Hurricane..."></textarea>
+                    
+                    <div class="border border-dashed border-gray-600 rounded p-6 text-center cursor-pointer hover:bg-gray-700 transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 mb-2"></i>
+                        <p class="text-sm text-gray-300">Upload Resume (PDF, DOCX)</p>
+                    </div>
+
+                    <button type="button" onclick="alert('Application Received! We will review your qualifications and contact you if there is a match.')" class="w-full bg-white text-black font-bold uppercase py-3 rounded hover:bg-hur-orange hover:text-white transition shadow-lg">Submit Application</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PAGE: SPONSORSHIPS (NEW) -->
+    <!-- ========================================== -->
+    <div id="page-sponsorships" class="page-section">
+        <div class="bg-gradient-to-r from-hur-gray to-black text-white py-12 mb-12 skew-divider">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                 <h1 class="text-6xl font-display uppercase">Become a <span class="text-hur-yellow">Partner</span></h1>
+                 <p class="text-gray-400 mt-2 text-xl">Support Local Hoops. Grow Your Business.</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                
+                <!-- Package 4: The Tailwind ($250) -->
+                <div class="bg-zinc-900 border border-gray-800 rounded-xl overflow-hidden flex flex-col hover:border-gray-600 transition">
+                    <div class="bg-gray-800 p-4 text-center">
+                        <h3 class="text-white font-bold text-xl uppercase">The Tailwind</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Small Business</p>
+                    </div>
+                    <div class="p-6 text-center flex-1 flex flex-col">
+                        <div class="text-4xl font-display text-hur-white mb-6">$250</div>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-400 flex-1">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Website "Supporters" Listing</li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Framed Certificate of Appreciation</li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Team Yearbook Mention</li>
+                        </ul>
+                        <button class="w-full border border-gray-600 text-gray-300 py-2 rounded font-bold uppercase hover:bg-white hover:text-black transition">Inquire</button>
+                    </div>
+                </div>
+
+                <!-- Package 3: Gale Force ($750) -->
+                <div class="bg-zinc-900 border border-hur-orange/30 rounded-xl overflow-hidden flex flex-col transform md:-translate-y-2 hover:shadow-lg hover:shadow-orange-900/20 transition">
+                    <div class="bg-gray-800 p-4 text-center border-b-4 border-hur-orange">
+                        <h3 class="text-hur-orange font-bold text-xl uppercase">Gale Force</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Bronze Tier</p>
+                    </div>
+                    <div class="p-6 text-center flex-1 flex flex-col">
+                        <div class="text-4xl font-display text-hur-white mb-6">$750</div>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300 flex-1">
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Logo on Website Footer</li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Quarterly Social Media Shoutout</li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> 10 Flex-Pass Game Tickets</li>
+                            <li class="flex items-start"><i class="fa-solid fa-check text-hur-orange mt-1 mr-2"></i> Quarter-Page Program Ad</li>
+                        </ul>
+                        <button class="w-full bg-hur-orange text-white py-2 rounded font-bold uppercase hover:bg-white hover:text-black transition">Inquire</button>
+                    </div>
+                </div>
+
+                <!-- Package 2: The Surge ($1500) -->
+                <div class="bg-zinc-900 border border-hur-yellow/30 rounded-xl overflow-hidden flex flex-col transform md:-translate-y-4 hover:shadow-xl hover:shadow-yellow-900/20 transition">
+                    <div class="bg-gray-800 p-4 text-center border-b-4 border-hur-yellow">
+                        <h3 class="text-hur-yellow font-bold text-xl uppercase">The Surge</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Silver Tier</p>
+                    </div>
+                    <div class="p-6 text-center flex-1 flex flex-col">
+                        <div class="text-4xl font-display text-hur-white mb-6">$1,500</div>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300 flex-1">
+                            <li class="flex items-start"><i class="fa-solid fa-star text-hur-yellow mt-1 mr-2"></i> Logo on Warm-Up Shirts</li>
+                            <li class="flex items-start"><i class="fa-solid fa-star text-hur-yellow mt-1 mr-2"></i> Half-Page Program Ad</li>
+                            <li class="flex items-start"><i class="fa-solid fa-star text-hur-yellow mt-1 mr-2"></i> PA Announcement at Every Game</li>
+                            <li class="flex items-start"><i class="fa-solid fa-star text-hur-yellow mt-1 mr-2"></i> 2 Season Tickets</li>
+                        </ul>
+                        <button class="w-full bg-hur-yellow text-black py-2 rounded font-bold uppercase hover:bg-white transition">Inquire</button>
+                    </div>
+                </div>
+
+                <!-- Package 1: Category 5 ($3500) -->
+                <div class="bg-gradient-to-b from-zinc-800 to-black border border-gray-600 rounded-xl overflow-hidden flex flex-col shadow-2xl relative">
+                    <div class="absolute top-0 right-0 bg-white text-black text-xs font-bold px-3 py-1">PREMIUM</div>
+                    <div class="bg-black p-4 text-center border-b border-gray-700">
+                        <h3 class="text-white font-bold text-xl uppercase">Category 5</h3>
+                        <p class="text-gray-400 text-xs uppercase tracking-wider">Title Sponsor</p>
+                    </div>
+                    <div class="p-6 text-center flex-1 flex flex-col">
+                        <div class="text-4xl font-display text-hur-white mb-6">$3,500</div>
+                        <ul class="text-left space-y-3 mb-8 text-sm text-gray-300 flex-1">
+                            <li class="flex items-start"><i class="fa-solid fa-crown text-hur-orange mt-1 mr-2"></i> Jersey Patch (Front/Back)</li>
+                            <li class="flex items-start"><i class="fa-solid fa-crown text-hur-orange mt-1 mr-2"></i> Court-side Banners</li>
+                            <li class="flex items-start"><i class="fa-solid fa-crown text-hur-orange mt-1 mr-2"></i> Monthly Feature Story</li>
+                            <li class="flex items-start"><i class="fa-solid fa-crown text-hur-orange mt-1 mr-2"></i> 4 VIP Season Tickets</li>
+                            <li class="flex items-start"><i class="fa-solid fa-crown text-hur-orange mt-1 mr-2"></i> Full Page Program Ad</li>
+                        </ul>
+                        <button class="w-full border-2 border-white text-white py-2 rounded font-bold uppercase hover:bg-white hover:text-black transition">Partner With Us</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Inquiry Form -->
+            <div class="max-w-2xl mx-auto bg-zinc-900 p-8 rounded-xl border border-gray-800">
+                <h3 class="text-2xl font-display uppercase text-white mb-6 text-center">Partnership Inquiry</h3>
+                <form class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" class="w-full p-3 rounded form-input" placeholder="Business Name">
+                        <input type="text" class="w-full p-3 rounded form-input" placeholder="Contact Person">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="email" class="w-full p-3 rounded form-input" placeholder="Email Address">
+                        <input type="tel" class="w-full p-3 rounded form-input" placeholder="Phone Number">
+                    </div>
+                    <select class="w-full p-3 rounded form-input">
+                        <option>Interested Package...</option>
+                        <option>Category 5 ($3,500)</option>
+                        <option>The Surge ($1,500)</option>
+                        <option>Gale Force ($750)</option>
+                        <option>The Tailwind ($250)</option>
+                        <option>Other / Custom</option>
+                    </select>
+                    <textarea class="w-full p-3 rounded form-input h-24" placeholder="Tell us about your business..."></textarea>
+                    <button type="button" onclick="alert('Thank you for your interest! A team representative will contact you shortly.')" class="w-full bg-white text-black font-bold uppercase py-3 rounded hover:bg-hur-orange hover:text-white transition">Send Inquiry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact / Footer (Common across all views) -->
+    <footer id="contact" class="bg-hur-black border-t-4 border-hur-orange text-white pt-16 pb-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+            <!-- Brand -->
+            <div>
+                <h3 class="text-3xl font-display text-white mb-4">HAWTHORNE <span class="text-hur-yellow">HURRICANE</span></h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Official member of the American Basketball Association (ABA). We are committed to excellence, community engagement, and the development of future champions.
+                </p>
+            </div>
+            
+            <!-- Quick Links -->
+            <div>
+                <h4 class="text-hur-orange font-bold uppercase tracking-wider mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-gray-300">
+                    <li><button onclick="navigateTo('home')" class="hover:text-hur-yellow transition">Home</button></li>
+                    <li><button onclick="navigateTo('home', 'roster')" class="hover:text-hur-yellow transition">Roster</button></li>
+                    <li><button onclick="navigateTo('community')" class="hover:text-hur-yellow transition">Community</button></li>
+                    <li><button onclick="navigateTo('tryouts')" class="hover:text-hur-yellow transition">Tryouts</button></li>
+                    <li><button onclick="navigateTo('shop')" class="hover:text-hur-yellow transition">Shop</button></li>
+                    <li><button onclick="navigateTo('media')" class="hover:text-hur-yellow transition">Media</button></li>
+                    <li><button onclick="navigateTo('careers')" class="hover:text-hur-yellow transition">Careers</button></li>
+                    <li><button onclick="navigateTo('sponsorships')" class="hover:text-hur-yellow transition">Sponsorships</button></li>
+                    <li><button onclick="navigateTo('tickets')" class="hover:text-hur-yellow transition">Tickets</button></li>
+                </ul>
+            </div>
+
+            <!-- Arena Info -->
+            <div>
+                <h4 class="text-hur-orange font-bold uppercase tracking-wider mb-4">Arena Info</h4>
+                <ul class="space-y-3 text-gray-300 text-sm">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-location-dot mt-1 text-hur-orange"></i>
+                        <span>Alachua County Sports<br>& Events Center<br>4870 Celebration Pointe Ave<br>Gainesville, FL 32608</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fa-solid fa-phone text-hur-orange"></i>
+                        <span>(352) 555-HURR</span>
+                    </li>
+                    <li class="pt-2 border-t border-gray-800 mt-2">
+                        <span class="block text-xs text-gray-500 uppercase font-bold">Box Office Hours</span>
+                        <span>Mon-Fri: 10am - 5pm</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div>
+                <h4 class="text-hur-orange font-bold uppercase tracking-wider mb-4">Stay Connected</h4>
+                <p class="text-gray-400 text-sm mb-4">Get the latest scores and ticket info.</p>
+                <form class="flex" onsubmit="event.preventDefault(); alert('Subscribed!')">
+                    <input type="email" placeholder="Email Address" class="bg-gray-800 text-white px-4 py-2 rounded-l focus:outline-none w-full border border-gray-700">
+                    <button class="bg-hur-orange text-white px-4 py-2 rounded-r font-bold hover:bg-hur-yellow hover:text-black transition">GO</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            <span class="block mb-2">He Directs The Storm <i class="fa-solid fa-cross text-white mx-1"></i></span>
+            &copy; 2025 Hawthorne Hurricane. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Player Bio Modal -->
+    <div id="playerModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm" onclick="closeModal()">
+        <div class="bg-white w-full max-w-md rounded-lg p-8 relative text-black shadow-2xl border-t-4 border-hur-orange" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-2xl hover:text-hur-orange transition">&times;</button>
+            <h2 id="modalName" class="text-4xl font-display uppercase mb-1">Name</h2>
+            <p id="modalPos" class="text-hur-orange font-bold uppercase tracking-wider mb-4">Position</p>
+            
+             <div class="grid grid-cols-3 gap-4 mb-6 border-y border-gray-200 py-4">
+                <div class="text-center border-r border-gray-200">
+                    <span class="block text-xs text-gray-500 uppercase font-bold">PPG</span>
+                    <span id="modalPPG" class="block text-3xl font-display text-black">0.0</span>
+                </div>
+                <div class="text-center border-r border-gray-200">
+                    <span class="block text-xs text-gray-500 uppercase font-bold">RPG</span>
+                    <span id="modalRPG" class="block text-3xl font-display text-black">0.0</span>
+                </div>
+                <div class="text-center">
+                    <span class="block text-xs text-gray-500 uppercase font-bold">APG</span>
+                    <span id="modalAPG" class="block text-3xl font-display text-black">0.0</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h4 class="font-bold uppercase text-xs text-gray-400 mb-2 tracking-wider">Player Bio</h4>
+                <p id="modalBio" class="text-gray-800 text-sm leading-relaxed">Bio...</p>
+            </div>
+            
+             <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
+                <div class="text-sm font-bold text-gray-500 uppercase">Height: <span id="modalHeight" class="text-black">6'0"</span></div>
+                <button class="bg-black text-white px-4 py-2 text-xs font-bold uppercase rounded hover:bg-hur-orange transition">Full Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script>
+        // --- Navigation Logic ---
+        function navigateTo(pageId, sectionId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active-page'));
+            
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active-page');
+                window.scrollTo(0,0);
+            }
+            
+            if (sectionId) {
+                setTimeout(() => {
+                    const el = document.getElementById(sectionId);
+                    if (el) el.scrollIntoView({behavior: 'smooth'});
+                }, 100);
+            }
+            
+            const menu = document.getElementById('mobile-menu');
+            if(menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+        }
+
+        // --- Schedule Generation ---
+        const scheduleData = [
+            { date: "Nov 7, 2026", opponent: "Florida Sun", type: "HOME" },
+            { date: "Nov 10, 2026", opponent: "Atlanta Aliens", type: "AWAY" },
+            { date: "Nov 14, 2026", opponent: "Miami Midnighters", type: "HOME" },
+            { date: "Nov 18, 2026", opponent: "Jacksonville Giants", type: "HOME" },
+            { date: "Nov 21, 2026", opponent: "Orlando Waves", type: "AWAY" },
+            { date: "Nov 25, 2026", opponent: "Tampa Bay Rain", type: "HOME" },
+            { date: "Nov 29, 2026", opponent: "San Diego Surf", type: "HOME" },
+            { date: "Dec 2, 2026", opponent: "Las Vegas Royals", type: "AWAY" },
+            { date: "Dec 5, 2026", opponent: "Nassau Pride", type: "HOME" },
+            { date: "Dec 9, 2026", opponent: "Mobile Jesters", type: "HOME" },
+            { date: "Dec 12, 2026", opponent: "Pensacola Lightning", type: "AWAY" },
+            { date: "Dec 16, 2026", opponent: "Florida Sun", type: "HOME" }
+        ];
+
+        function renderSchedule() {
+            const container = document.getElementById("full-schedule-container");
+            if(!container) return;
+            
+            let html = '';
+            scheduleData.forEach(game => {
+                const isHome = game.type === "HOME";
+                const color = isHome ? "text-gray-900" : "text-gray-500";
+                
+                // Ensure Home Venue is correct based on home/away
+                const venueText = isHome ? "Alachua County Sports & Events Center" : "Away Game";
+                const subText = isHome ? "at Celebration Pointe" : "";
+                
+                const btnHTML = isHome 
+                    ? `<button onclick="navigateTo('tickets')" class="bg-hur-black text-white px-4 py-1 text-xs rounded font-bold hover:bg-hur-orange transition uppercase">Get Tickets</button>` 
+                    : `<span class="text-xs text-gray-400 font-bold border border-gray-300 px-3 py-1 rounded">PREVIEW</span>`;
+                
+                const typeBadge = isHome 
+                    ? `<span class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Home Game</span>`
+                    : `<span class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Away Game</span>`;
+
+                html += `
+                    <div class="bg-gray-50 border border-gray-200 p-4 rounded-lg flex flex-col md:flex-row items-center justify-between hover:shadow-lg transition mb-4">
+                        <div class="flex items-center gap-4 mb-4 md:mb-0 w-full md:w-1/2">
+                            <div class="bg-black text-hur-orange font-bold text-center px-3 py-2 rounded min-w-[70px]">
+                                <span class="block text-xs uppercase">${game.date.split(' ')[0]}</span>
+                                <span class="block text-xl font-display">${game.date.split(' ')[1].replace(',','')}</span>
+                            </div>
+                            <div>
+                                ${typeBadge}
+                                <span class="block font-bold ${color} text-lg">vs. ${game.opponent}</span>
+                            </div>
+                        </div>
+                        
+                         <div class="text-center w-full md:w-1/3 mb-4 md:mb-0">
+                            <span class="bg-gray-200 px-2 py-1 rounded text-[10px] font-bold text-gray-600 uppercase tracking-wider">7:00 PM EST</span>
+                            <p class="text-xs text-gray-500 mt-1 font-bold">${venueText}</p>
+                            <p class="text-[10px] text-gray-400">${subText}</p>
+                        </div>
+
+                        <div class="w-full md:w-auto text-right">
+                            ${btnHTML}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- Stats Logic ---
+        const regionStats = {
+            'South': [{n:"Hawthorne Hurricane", w:24, l:0, p:"1.000"},{n:"Florida Sun", w:18, l:6, p:".750"},{n:"Atlanta Aliens", w:15, l:9, p:".625"},{n:"Miami Midnighters", w:12, l:12, p:".500"}],
+            'West': [{n:"San Diego Surf", w:20, l:4, p:".833"},{n:"Vegas Royals", w:19, l:5, p:".792"},{n:"Phoenix Phantoms", w:14, l:10, p:".583"},{n:"Seattle Storm", w:10, l:14, p:".417"}],
+            'East': [{n:"NY Court Kings", w:22, l:2, p:".917"},{n:"Jersey Express", w:17, l:7, p:".708"},{n:"Baltimore Hawks", w:16, l:8, p:".667"},{n:"Philly Cannons", w:13, l:11, p:".542"}],
+            'NorthCentral': [{n:"Chicago Steam", w:21, l:3, p:".875"},{n:"Indiana Lyons", w:18, l:6, p:".750"},{n:"Ohio Bruins", w:14, l:10, p:".583"},{n:"Michigan Mayhem", w:11, l:13, p:".458"}]
+        };
+
+        function updateStats(region) {
+            const tbody = document.getElementById('stats-table-body');
+            if(!tbody) return;
+            
+            document.querySelectorAll('.stats-btn').forEach(b => {
+                b.classList.remove('active', 'border-hur-orange', 'text-white');
+                b.classList.add('text-gray-400', 'border-transparent');
+            });
+            const btn = document.getElementById('btn-' + region);
+            if(btn) {
+                btn.classList.remove('text-gray-400', 'border-transparent');
+                btn.classList.add('active', 'border-hur-orange', 'text-white');
+            }
+
+            tbody.innerHTML = regionStats[region].map((t, i) => `
+                <tr class="border-b border-gray-800 ${t.n.includes('Hurricane') ? 'bg-white/10 font-bold text-white' : 'text-gray-300'}">
+                    <td class="p-3 pl-4">${i+1}</td>
+                    <td class="p-3">${t.n}</td>
+                    <td class="text-center">${t.w}</td>
+                    <td class="text-center">${t.l}</td>
+                    <td class="text-center">${t.p}</td>
+                    <td class="text-right pr-4">-</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Modal Logic ---
+        function openModal(n, p, h, ppg, rpg, apg, bio) {
+            document.getElementById('modalName').innerText = n;
+            document.getElementById('modalPos').innerText = p;
+            document.getElementById('modalHeight').innerText = h;
+            document.getElementById('modalPPG').innerText = ppg;
+            document.getElementById('modalRPG').innerText = rpg;
+            document.getElementById('modalAPG').innerText = apg;
+            document.getElementById('modalBio').innerText = bio;
+            document.getElementById('playerModal').classList.remove('hidden');
+            document.getElementById('playerModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('playerModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSchedule();
+            updateStats('South');
+            navigateTo('home');
+        });
+    </script>
+</body>
+</html>
